@@ -104,7 +104,7 @@ The `--file` flag takes precedence over the `KV_STORE` environment variable.
 ### Exit codes
 
 - **0** — Command succeeded.
-- **1** — Key not found (only from `kv get <key>` when the key doesn't exist).
+- **1** — Runtime error (e.g., `kv get <key>` when the key doesn't exist, `kv export` to a path with a missing parent directory, corrupt store file, or lock-acquisition failure on a read-only directory).
 - **2** — Invalid usage (e.g., unknown command, missing arguments, invalid command format).
 
 ### Lock file
