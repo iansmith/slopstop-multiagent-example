@@ -61,7 +61,7 @@ func TestEndToEndRoundTrip(t *testing.T) {
 	}
 
 	// kv set beta 2 → exit 0
-	exitCode, stdout, stderr = runKV(t, binaryPath, workDir, nil, "set", "beta", "2")
+	exitCode, _, stderr = runKV(t, binaryPath, workDir, nil, "set", "beta", "2")
 	if exitCode != 0 {
 		t.Fatalf("set beta 2: expected exit 0, got %d (stderr: %s)", exitCode, stderr)
 	}
@@ -85,7 +85,7 @@ func TestEndToEndRoundTrip(t *testing.T) {
 	}
 
 	// kv export out.json → exit 0
-	exitCode, stdout, stderr = runKV(t, binaryPath, workDir, nil, "export", "out.json")
+	exitCode, _, stderr = runKV(t, binaryPath, workDir, nil, "export", "out.json")
 	if exitCode != 0 {
 		t.Fatalf("export out.json: expected exit 0, got %d (stderr: %s)", exitCode, stderr)
 	}
@@ -102,19 +102,19 @@ func TestEndToEndRoundTrip(t *testing.T) {
 	}
 
 	// kv delete alpha → exit 0
-	exitCode, stdout, stderr = runKV(t, binaryPath, workDir, nil, "delete", "alpha")
+	exitCode, _, stderr = runKV(t, binaryPath, workDir, nil, "delete", "alpha")
 	if exitCode != 0 {
 		t.Fatalf("delete alpha: expected exit 0, got %d (stderr: %s)", exitCode, stderr)
 	}
 
 	// kv get alpha → exit 1
-	exitCode, stdout, stderr = runKV(t, binaryPath, workDir, nil, "get", "alpha")
+	exitCode, _, _ = runKV(t, binaryPath, workDir, nil, "get", "alpha")
 	if exitCode != 1 {
 		t.Fatalf("get alpha (after delete): expected exit 1, got %d", exitCode)
 	}
 
 	// kv delete alpha again → exit 0 (idempotent)
-	exitCode, stdout, stderr = runKV(t, binaryPath, workDir, nil, "delete", "alpha")
+	exitCode, _, stderr = runKV(t, binaryPath, workDir, nil, "delete", "alpha")
 	if exitCode != 0 {
 		t.Fatalf("delete alpha (idempotent): expected exit 0, got %d (stderr: %s)", exitCode, stderr)
 	}
