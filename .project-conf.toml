@@ -13,6 +13,15 @@ prefix = "KV"
 tracking_dir = ".slopstop/ticket-active"
 archive_dir  = ".slopstop/ticket-archive"
 
+# Required by :run — fleet agents are headless, so :start's interactive branch-type
+# and base-ref prompts would hang each one until monitoring killed it for silence.
+# branch_type is the prefix :run passes to `git worktree add -b <type>/<ticket>`, and
+# is the same value the agent's own :start resolves, so it finds its branch already
+# checked out instead of inventing a second one.
+[autonomous]
+enabled     = true
+branch_type = "feature"
+
 [status_labels]
 in_progress = "status:in-progress"
 
