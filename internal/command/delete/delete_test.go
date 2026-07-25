@@ -2,7 +2,7 @@ package delete
 
 import (
 	"bytes"
-	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -224,11 +224,5 @@ func TestDeleteEmptyKeyRejected(t *testing.T) {
 
 // Helper function to check if error is store.ErrUsage
 func isErrUsage(err error) bool {
-	// Check if it's store.ErrUsage or wrapped in it
-	var m map[string]interface{}
-	if json.Unmarshal([]byte{}, &m) == store.ErrUsage {
-		// This is just a way to check - we use the sentinel
-	}
-	// Actually, we need to check the error directly
-	return err == store.ErrUsage || (err != nil && err.Error() == store.ErrUsage.Error())
+	return errors.Is(err, store.ErrUsage)
 }
