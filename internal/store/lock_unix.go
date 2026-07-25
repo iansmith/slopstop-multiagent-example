@@ -25,7 +25,7 @@ func lock(storePath string) error {
 
 	// Acquire flock
 	if err := unix.Flock(int(f.Fd()), unix.LOCK_EX); err != nil {
-		f.Close()
+		_ = f.Close()
 		return err
 	}
 
@@ -48,7 +48,10 @@ func unlock(storePath string) error {
 		return nil
 	}
 
-	unix.Flock(int(f.Fd()), unix.LOCK_UN)
-	f.Close()
-	return nil
+	unlockErr := unix.Flock(int(f.Fd()), unix.LOCK_UN)
+	closeErr := f.Close()
+	if unlockErr != nil {
+		return unlockErr
+	}
+	return closeErr
 }

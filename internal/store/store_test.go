@@ -40,7 +40,7 @@ func TestZeroByteStoreIsEmptyNotCorrupt(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Create zero-byte file: %v", err)
 	}
-	f.Close()
+	_ = f.Close()
 
 	cfg := Config{
 		Path:   path,
@@ -289,6 +289,37 @@ func TestErrUsageIsSentinel(t *testing.T) {
 	wrapped := fmt.Errorf("x: %w", ErrUsage)
 	if !errors.Is(wrapped, ErrUsage) {
 		t.Fatalf("ErrUsage sentinel not recognized by errors.Is")
+	}
+}
+
+func TestViewReadOnlyDirErrors(t *testing.T) {
+	if os.Getuid() == 0 {
+		t.Skip("running as root: permission checks do not apply")
+	}
+
+	dir, err := os.MkdirTemp("", "kv-readonly")
+	if err != nil {
+		t.Fatalf("MkdirTemp: %v", err)
+	}
+	defer func() {
+		_ = os.Chmod(dir, 0700)
+		_ = os.RemoveAll(dir)
+	}()
+
+	path := filepath.Join(dir, "kv.json")
+	if err := os.Chmod(dir, 0500); err != nil {
+		t.Fatalf("Chmod read-only: %v", err)
+	}
+
+	cfg := Config{
+		Path:   path,
+		Stdout: os.Stdout,
+		Stderr: os.Stderr,
+	}
+
+	m, err := View(cfg)
+	if err == nil {
+		t.Fatalf("View on read-only directory with missing store: got nil error and map %v, want an error", m)
 	}
 }
 

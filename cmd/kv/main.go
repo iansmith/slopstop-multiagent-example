@@ -67,16 +67,16 @@ func main() {
 	}
 
 	if errors.Is(err, store.ErrUsage) {
-		fmt.Fprintf(cfg.Stderr, "kv: %v\n", err)
+		_, _ = fmt.Fprintf(cfg.Stderr, "kv: %v\n", err)
 		os.Exit(2)
 	}
 
-	fmt.Fprintf(cfg.Stderr, "kv: %v\n", err)
+	_, _ = fmt.Fprintf(cfg.Stderr, "kv: %v\n", err)
 	os.Exit(1)
 }
 
 func printUsage() {
-	fmt.Fprintf(os.Stderr, "usage: kv [--file <path>] <verb> [args...]\n")
+	_, _ = fmt.Fprintf(os.Stderr, "usage: kv [--file <path>] <verb> [args...]\n")
 }
 
 func resolvePath(flagPath string, _ string) string {

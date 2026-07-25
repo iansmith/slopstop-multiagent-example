@@ -10,13 +10,13 @@ func TestResolvePathDefault(t *testing.T) {
 	oldEnv := os.Getenv("KV_STORE")
 	defer func() {
 		if oldEnv != "" {
-			os.Setenv("KV_STORE", oldEnv)
+			_ = os.Setenv("KV_STORE", oldEnv)
 		} else {
-			os.Unsetenv("KV_STORE")
+			_ = os.Unsetenv("KV_STORE")
 		}
 	}()
 
-	os.Unsetenv("KV_STORE")
+	_ = os.Unsetenv("KV_STORE")
 
 	cwd, err := os.Getwd()
 	if err != nil {
@@ -39,13 +39,13 @@ func TestResolvePathEnv(t *testing.T) {
 	oldEnv := os.Getenv("KV_STORE")
 	defer func() {
 		if oldEnv != "" {
-			os.Setenv("KV_STORE", oldEnv)
+			_ = os.Setenv("KV_STORE", oldEnv)
 		} else {
-			os.Unsetenv("KV_STORE")
+			_ = os.Unsetenv("KV_STORE")
 		}
 	}()
 
-	os.Setenv("KV_STORE", "/tmp/env.json")
+	_ = os.Setenv("KV_STORE", "/tmp/env.json")
 
 	result := resolvePath("", "")
 	expected := "/tmp/env.json"
@@ -59,13 +59,13 @@ func TestResolvePathFlagBeatsEnv(t *testing.T) {
 	oldEnv := os.Getenv("KV_STORE")
 	defer func() {
 		if oldEnv != "" {
-			os.Setenv("KV_STORE", oldEnv)
+			_ = os.Setenv("KV_STORE", oldEnv)
 		} else {
-			os.Unsetenv("KV_STORE")
+			_ = os.Unsetenv("KV_STORE")
 		}
 	}()
 
-	os.Setenv("KV_STORE", "/tmp/env.json")
+	_ = os.Setenv("KV_STORE", "/tmp/env.json")
 
 	result := resolvePath("/tmp/flag.json", "")
 	expected := "/tmp/flag.json"
@@ -79,13 +79,13 @@ func TestResolvePathEmptyEnvIgnored(t *testing.T) {
 	oldEnv := os.Getenv("KV_STORE")
 	defer func() {
 		if oldEnv != "" {
-			os.Setenv("KV_STORE", oldEnv)
+			_ = os.Setenv("KV_STORE", oldEnv)
 		} else {
-			os.Unsetenv("KV_STORE")
+			_ = os.Unsetenv("KV_STORE")
 		}
 	}()
 
-	os.Setenv("KV_STORE", "")
+	_ = os.Setenv("KV_STORE", "")
 
 	cwd, err := os.Getwd()
 	if err != nil {
@@ -104,13 +104,13 @@ func TestResolvePathRelativeMadeAbsolute(t *testing.T) {
 	oldEnv := os.Getenv("KV_STORE")
 	defer func() {
 		if oldEnv != "" {
-			os.Setenv("KV_STORE", oldEnv)
+			_ = os.Setenv("KV_STORE", oldEnv)
 		} else {
-			os.Unsetenv("KV_STORE")
+			_ = os.Unsetenv("KV_STORE")
 		}
 	}()
 
-	os.Setenv("KV_STORE", "sub/env.json")
+	_ = os.Setenv("KV_STORE", "sub/env.json")
 
 	cwd, err := os.Getwd()
 	if err != nil {

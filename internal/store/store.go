@@ -18,7 +18,16 @@ type Config struct {
 }
 
 func View(cfg Config) (map[string]string, error) {
-	content, err := os.ReadFile(cfg.Path)
+	if err := lock(cfg.Path); err != nil {
+		return nil, err
+	}
+	defer func() { _ = unlock(cfg.Path) }()
+
+	return load(cfg.Path)
+}
+
+func load(path string) (map[string]string, error) {
+	content, err := os.ReadFile(path)
 	if err != nil {
 		// Missing file is not an error
 		if os.IsNotExist(err) {
@@ -34,7 +43,7 @@ func View(cfg Config) (map[string]string, error) {
 
 	var m map[string]string
 	if err := json.Unmarshal(content, &m); err != nil {
-		return nil, errors.New("store file is corrupt: " + cfg.Path)
+		return nil, errors.New("store file is corrupt: " + path)
 	}
 
 	if m == nil {
@@ -49,10 +58,10 @@ func Update(cfg Config, fn func(map[string]string) error) error {
 	if err := lock(cfg.Path); err != nil {
 		return err
 	}
-	defer unlock(cfg.Path)
+	defer func() { _ = unlock(cfg.Path) }()
 
 	// Load current state
-	m, err := View(cfg)
+	m, err := load(cfg.Path)
 	if err != nil {
 		return err
 	}
@@ -73,21 +82,24 @@ func Update(cfg Config, fn func(map[string]string) error) error {
 	tmpPath := tmpFile.Name()
 
 	if _, err := tmpFile.Write(data); err != nil {
-		tmpFile.Close()
-		os.Remove(tmpPath)
+		_ = tmpFile.Close()
+		_ = os.Remove(tmpPath)
 		return err
 	}
-	tmpFile.Close()
+	if err := tmpFile.Close(); err != nil {
+		_ = os.Remove(tmpPath)
+		return err
+	}
 
 	// Set permissions on temp file
 	if err := os.Chmod(tmpPath, 0600); err != nil {
-		os.Remove(tmpPath)
+		_ = os.Remove(tmpPath)
 		return err
 	}
 
 	// Atomic rename
 	if err := os.Rename(tmpPath, cfg.Path); err != nil {
-		os.Remove(tmpPath)
+		_ = os.Remove(tmpPath)
 		return err
 	}
 
