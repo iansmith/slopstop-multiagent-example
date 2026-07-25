@@ -2,6 +2,13 @@ system = "github"
 key    = "iansmith/slopstop-multiagent-example"
 prefix = "KV"
 
+# HEADS UP: `key` names the TEMPLATE repo itself (isTemplate = true, public), so
+# tickets cut here land on the template's own tracker — that is where run
+# kvstore-20260725-1001 filed #1-#9, kept deliberately as MULTIAGENT.md's worked
+# example. "Use this template" copies files and branches only, never issues.
+# Consequence: a second `:tickets` run stacks a new tree on top of #1-#9 rather
+# than replacing them. Close or transfer those first, or repoint `key`.
+
 # Per-ticket notes live inside the project, under .slopstop/ (gitignored).
 tracking_dir = ".slopstop/ticket-active"
 archive_dir  = ".slopstop/ticket-archive"
