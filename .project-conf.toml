@@ -1,0 +1,40 @@
+system = "github"
+key    = "iansmith/slopstop-multiagent-example"
+prefix = "KV"
+
+# Per-ticket notes live inside the project, under .slopstop/ (gitignored).
+tracking_dir = ".slopstop/ticket-active"
+archive_dir  = ".slopstop/ticket-archive"
+
+[status_labels]
+in_progress = "status:in-progress"
+
+[pr_review]
+backend = "claude"
+effort  = "medium"
+
+# Four-tier model assignments for this tutorial repo.
+# huge and large deliberately share a model (opus-5) rather than pinning huge to
+# Fable — not every reader's subscription includes Fable, and this tutorial
+# shouldn't require it. small is intentionally the weakest model (Haiku): its
+# mistakes are illustrative, giving :run's file-map-violation kill, handoff
+# adversary, and rewrite loop something real to catch and demonstrate.
+[tiers.huge]
+provider = "anthropic"
+model    = "opus"
+version  = "5"
+
+[tiers.large]
+provider = "anthropic"
+model    = "opus"
+version  = "5"
+
+[tiers.medium]
+provider = "anthropic"
+model    = "sonnet"
+version  = "5"
+
+[tiers.small]
+provider = "anthropic"
+model    = "haiku"
+version  = "4-5"
