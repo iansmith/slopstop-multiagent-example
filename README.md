@@ -1,14 +1,12 @@
 # slopstop-multiagent-example
 
-The companion repo for **[MULTIAGENT.md](https://github.com/iansmith/slopstop/blob/master/MULTIAGENT.md)** — slopstop's tutorial on `/slopstop:design`, `/slopstop:tickets`, and `/slopstop:run`, the multi-agent orchestration layer built on top of the single-ticket loop taught in [QUICKSTART.md](https://github.com/iansmith/slopstop/blob/master/QUICKSTART.md).
+The companion repo for **[slopstop's annotated walkthrough](https://github.com/iansmith/slopstop/tree/master/walkthrough)** — a minute-by-minute reading of one real run of `/slopstop:design`, `/slopstop:tickets`, and `/slopstop:run`, the multi-agent orchestration layer built on top of the single-ticket loop taught in [QUICKSTART.md](https://github.com/iansmith/slopstop/blob/master/QUICKSTART.md).
 
-This repo starts **greenfield** — empty except this README and `.project-conf.toml` — on purpose. `MULTIAGENT.md` walks through handing `/slopstop:design` a one-paragraph brain-dump for a small file-backed key-value CLI (`set`/`get`/`delete`/`list`/`export`) and watching it get designed, broken into tickets, and built by a fleet of agents. If you want to follow along yourself rather than just read the annotated transcript, use this repo as your template ("Use this template" above) and start from `MULTIAGENT.md`.
+Everything in this repo below `README.md` and `.project-conf.toml` — `cmd/`, `internal/`, `go.mod`, and the usage documentation further down this page — **was written by that run.** Nine tickets, seven of them implemented by parallel headless agents, none of the code touched by a human. The [walkthrough](https://github.com/iansmith/slopstop/tree/master/walkthrough) quotes the transcript at every point where the process caught something, and the tickets ([#1–#9](https://github.com/iansmith/slopstop-multiagent-example/issues?q=is%3Aissue)), the pull requests (#10–#16), and the agents' own progress comments are all still here to be read alongside it.
 
-## Get started
+## Follow along yourself
 
-From a clone of this repo, on a session whose model matches the `huge`/`large`
-tiers in `.project-conf.toml` (currently `claude-opus-5`), run `/slopstop:design`
-and paste this brain-dump:
+The run started from a repo containing nothing but a README and `.project-conf.toml`. To reproduce it, start from an empty repo of your own with a copy of this one's [`.project-conf.toml`](.project-conf.toml), then — on a session whose model matches the `huge`/`large` tiers in that file (currently `claude-opus-5`) — run `/slopstop:design` and paste this brain-dump, which is the entire input the original run was given:
 
 > I want a small command-line tool that stores key-value pairs persisted to a
 > local JSON file. It should support five commands: `set <key> <value>` (store
@@ -18,7 +16,7 @@ and paste this brain-dump:
 > module/file rather than one shared file, so the work can be decomposed into
 > independent, parallel-friendly pieces with disjoint file maps.
 
-Then continue with `/slopstop:tickets` and `/slopstop:run` as `:design` directs.
+Then continue with `/slopstop:tickets` and `/slopstop:run` as `:design` directs. Expect your run to diverge from the recorded one — the design questions are answered by *you*, and five of the thirteen answers in the walkthrough went against the recommendation.
 
 ## Usage
 
