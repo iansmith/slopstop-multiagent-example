@@ -6,7 +6,21 @@ Everything in this repo below `README.md` and `.project-conf.toml` — `cmd/`, `
 
 ## Follow along yourself
 
-The run started from a repo containing nothing but a README and `.project-conf.toml`. To reproduce it, start from an empty repo of your own with a copy of this one's [`.project-conf.toml`](.project-conf.toml), then — on a session whose model matches the `huge`/`large` tiers in that file (currently `claude-opus-5`) — run `/slopstop:design` and paste this brain-dump, which is the entire input the original run was given:
+Start from an **empty** repo of your own with a copy of this one's [`.project-conf.toml`](.project-conf.toml). ("Use this template" hands you the finished code, which defeats the exercise.)
+
+Three stages, three sessions. **Each stage runs at a declared model tier and hard-stops if the session model does not match** — the orchestrator holds kill authority over headless agents, and the gate is what makes holding it safe. The tiers come from `[tiers.*]` in the config:
+
+| Stage | Run it on | Why | Ends at |
+|---|---|---|---|
+| `/slopstop:design <brain-dump>` | `claude-opus-5` (huge) | The interview and the PRD set every contract the rest of the run is measured against; get it wrong here and nothing downstream can recover it. | **G-design** — approve the PRD + charter |
+| `/slopstop:tickets <run-id>` | `claude-opus-5` (large) | Cuts the ticket tree, then runs a huge-tier adversary over it (≤3 rounds) whose job is to prove the tickets wrong. | **G-tickets** — approve the tree |
+| `/slopstop:run <run-id>` | `claude-sonnet-5` (medium) | Orchestrates only; it never writes ticket code. Implementation goes to `[tiers.small]` = `haiku-4-5`. | **G-final** — accept the run |
+
+`:design` prints the run-id and the next command; pass that run-id to `:tickets` and `:run`. Start each stage in a fresh session (`claude --model claude-sonnet-5` for `:run`) — a session cannot change its own model, so trying to continue in place just hits the gate.
+
+Each gate is a report followed by "go ahead?". Nothing irreversible happens on the far side of one without your answer.
+
+The brain-dump below is the entire input the recorded run was given — five sentences, no repo, no design doc:
 
 > I want a small command-line tool that stores key-value pairs persisted to a
 > local JSON file. It should support five commands: `set <key> <value>` (store
@@ -16,7 +30,7 @@ The run started from a repo containing nothing but a README and `.project-conf.t
 > module/file rather than one shared file, so the work can be decomposed into
 > independent, parallel-friendly pieces with disjoint file maps.
 
-Then continue with `/slopstop:tickets` and `/slopstop:run` as `:design` directs. Expect your run to diverge from the recorded one — the design questions are answered by *you*, and five of the thirteen answers in the walkthrough went against the recommendation.
+**Expect your run to diverge.** You answer the design questions, and five of the thirteen answers in the recorded run went against the recommendation — including the one that produced its most interesting defect. Also expect failed agent attempts: `[tiers.small]` is Haiku deliberately, so the tamper check, handoff adversary, and rewrite loop have something real to catch. That costs wall-clock, not correctness.
 
 ## Usage
 
